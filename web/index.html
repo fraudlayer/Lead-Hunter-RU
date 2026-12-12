@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Hunter RU — дашборд оператора</title>
+  <style>
+    /* --- Базовая тёмная тема (в стиле KYC-дашбордов) --- */
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #1c2330;
+      --border: #2a3242;
+      --text: #e6edf3;
+      --muted: #8b98a9;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #22c55e;
+      --green-hover: #16a34a;
+      --red: #ef4444;
+      --red-hover: #dc2626;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    header h1 { font-size: 22px; margin: 0; font-weight: 600; }
+    header .sub { color: var(--muted); font-size: 13px; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .run-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .run-bar input {
+      flex: 1;
+      min-width: 240px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    .run-bar input:focus { border-color: var(--accent); }
+
+    .run-bar textarea {
+      flex: 1;
+      min-width: 240px;
+      min-height: 64px;
+      resize: vertical;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    .run-bar textarea:focus { border-color: var(--accent); }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { background: #334155; cursor: not-allowed; }
+    .btn-approve { background: var(--green); }
+    .btn-approve:hover { background: var(--green-hover); }
+    .btn-reject { background: var(--red); }
+    .btn-reject:hover { background: var(--red-hover); }
+    .btn-ghost { background: #475569; }
+    .btn-ghost:hover { background: #334155; }
+
+    .mode-switch {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .mode-switch label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .mode-switch input { accent-color: var(--accent); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .stat-card .value { font-size: 30px; font-weight: 700; }
+    .stat-card .label { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .stat-card.checked .value { color: var(--accent); }
+    .stat-card.growth .value { color: var(--amber); }
+    .stat-card.auto .value { color: var(--green); }
+    .stat-card.manual .value { color: #a78bfa; }
+
+    /* --- Вкладки-фильтры --- */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .lead {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .lead-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lead-domain { font-size: 17px; font-weight: 600; }
+    .lead-contacts { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .lead-contacts span { margin-right: 14px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+    .badge.status-PROFILED { color: var(--accent); border-color: var(--accent); }
+    .badge.status-DRAFT_READY { color: var(--green); border-color: var(--green); }
+    .badge.status-MANUAL_CONTACT { color: #a78bfa; border-color: #a78bfa; }
+    .badge.status-APPROVED { color: var(--green); border-color: var(--green); }
+    .badge.status-SENT { color: #a78bfa; border-color: #a78bfa; }
+    .badge.status-REJECTED { color: var(--red); border-color: var(--red); }
+    .badge.status-SKIPPED { color: var(--muted); }
+    .badge.gate-PASSED { color: var(--green); border-color: var(--green); }
+    .badge.gate-REJECTED { color: var(--red); border-color: var(--red); }
+
+    .issues-title { font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+    ul.issues { margin: 0 0 12px; padding-left: 18px; }
+    ul.issues li { font-size: 13px; color: #cbd5e1; margin-bottom: 3px; }
+
+    .draft-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    textarea.draft-input {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    textarea.draft-input:focus { border-color: var(--accent); }
+
+    .lead-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+    .empty { text-align: center; color: var(--muted); padding: 40px; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      max-width: 420px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 2000;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.ok { border-left-color: var(--green); }
+    .toast.err { border-left-color: var(--red); }
+
+    /* --- Модальное окно настроек --- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .modal h2 { margin: 0 0 4px; font-size: 18px; }
+    .modal .hint { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    .field input[type="text"],
+    .field input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .provider-badge {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--green);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid var(--green);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .field-hint { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .checkbox-row { display: flex; align-items: center; gap: 10px; margin: 14px 0; font-size: 14px; }
+    .checkbox-row input { accent-color: var(--accent); }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+    /* --- Блок подробного аудита --- */
+    .audit-details {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: var(--panel-2);
+    }
+    .audit-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .details-body { margin-top: 10px; font-size: 13px; color: #cbd5e1; }
+    .solution-text { white-space: pre-line; margin: 6px 0; }
+    .btn-copy-plan { margin-top: 8px; padding: 8px 14px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Lead Hunter RU</h1>
+        <div class="sub">AI-агент для поиска B2B-клиентов, экспресс-аудита сайтов и персонализированного аутрича</div>
+      </div>
+      <div class="header-actions">
+        <button id="settingsBtn" class="btn-ghost">Настройки отправки</button>
+        <button id="clearBtn" class="btn-reject">Очистить базу</button>
+      </div>
+    </header>
+
+    <!-- Переключатель режима -->
+    <div class="mode-switch">
+      <label>
+        <input type="radio" name="mode" value="sellbird_b2b" />
+        Универсальный B2B
+      </label>
+      <label>
+        <input type="radio" name="mode" value="seo_audit" checked />
+        SEO-аудит
+      </label>
+    </div>
+
+    <!-- Строка запуска поиска -->
+    <div class="run-bar">
+      <input id="queryInput" type="text"
+             placeholder="Ниша и город, например: ремонт квартир Москва" />
+      <button id="runBtn" class="btn-primary">Запустить поиск и аудит</button>
+    </div>
+
+    <!-- Ручной ввод списка сайтов (для сайтов из Яндекса/2ГИС) -->
+    <div class="run-bar">
+      <textarea id="urlsInput" rows="3"
+        placeholder="Или вставьте список сайтов вручную (по одному на строку)"></textarea>
+      <button id="auditBtn" class="btn-primary">Проверить список</button>
+    </div>
+
+    <!-- 4-шаговая воронка статистики -->
+    <div class="stats">
+      <div class="stat-card checked">
+        <div class="value" id="statChecked">0</div>
+        <div class="label">Проверено сайтов</div>
+      </div>
+      <div class="stat-card growth">
+        <div class="value" id="statGrowth">0</div>
+        <div class="label">С точками роста</div>
+      </div>
+      <div class="stat-card auto">
+        <div class="value" id="statAuto">0</div>
+        <div class="label">Готовы к автоотправке</div>
+      </div>
+      <div class="stat-card manual">
+        <div class="value" id="statManual">0</div>
+        <div class="label">Для звонка / формы</div>
+      </div>
+    </div>
+
+    <!-- Вкладки-фильтры -->
+    <div class="tabs">
+      <button class="tab active" data-tab="auto" id="tabAuto">Готовы к отправке (Email / TG)</button>
+      <button class="tab" data-tab="manual" id="tabManual">Для звонка / формы на сайте</button>
+      <button class="tab" data-tab="sent" id="tabSent">Отправлено</button>
+    </div>
+
+    <div id="leads"></div>
+  </div>
+
+  <!-- Модальное окно настроек отправки -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <h2>Настройки отправки</h2>
+      <div class="hint">Данные хранятся локально в базе и используются для автоотправки писем.</div>
+
+      <div class="field">
+        <label>Ваша почта (Email)</label>
+        <input type="text" id="setSmtpUser" placeholder="you@yandex.ru" />
+        <div class="provider-badge" id="providerBadge"></div>
+      </div>
+      <div class="field">
+        <label>Пароль приложения от почты</label>
+        <input type="password" id="setSmtpPassword" placeholder="пароль приложения" />
+        <div class="field-hint">Создается в разделе Безопасность -> Пароли приложений вашей почты (не основной пароль)</div>
+      </div>
+      <div class="field">
+        <label>Telegram bot token (опционально)</label>
+        <input type="text" id="setTgToken" placeholder="123456:ABC..." />
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="setDryRun" checked />
+        <label for="setDryRun">Тестовый режим (имитация отправки, без реальных писем)</label>
+      </div>
+
+      <div class="modal-actions">
+        <button id="settingsCancel" class="btn-ghost">Отмена</button>
+        <button id="settingsSave" class="btn-primary">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- Вспомогательные функции ---
+    const $ = (id) => document.getElementById(id);
+    let activeTab = "auto"; // активная вкладка-фильтр
+
+    function toast(message, type = "ok") {
+      const el = $("toast");
+      el.textContent = message;
+      el.className = "toast show " + type;
+      setTimeout(() => { el.className = "toast " + type; }, 3500);
+    }
+
+    // Безопасное экранирование HTML (используем \u-экранирование сущностей).
+    function esc(value) {
+      return String(value == null ? "" : value)
+        .replaceAll("&", "\u0026amp;")
+        .replaceAll("<", "\u0026lt;")
+        .replaceAll(">", "\u0026gt;")
+        .replaceAll('"', "\u0026quot;");
+    }
+
+    function parseIssues(raw) {
+      try {
+        const arr = JSON.parse(raw || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function parseContext(raw) {
+      try {
+        const obj = JSON.parse(raw || "{}");
+        return obj && typeof obj === "object" ? obj : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    // Возвращает выбранный режим.
+    function currentMode() {
+      const el = document.querySelector('input[name="mode"]:checked');
+      return el ? el.value : "seo_audit";
+    }
+
+    // Определение почтового сервера по домену адреса (для плашки под полем).
+    const PROVIDER_LABELS = {
+      "yandex.ru": "Яндекс Почта",
+      "ya.ru": "Яндекс Почта",
+      "mail.ru": "Mail.ru",
+      "inbox.ru": "Mail.ru",
+      "list.ru": "Mail.ru",
+      "bk.ru": "Mail.ru",
+      "gmail.com": "Gmail",
+      "googlemail.com": "Gmail",
+      "timeweb.ru": "Timeweb",
+      "beget.com": "Beget",
+    };
+
+    function detectProviderLabel(email) {
+      const match = String(email || "").toLowerCase().match(/@([^@\s]+)$/);
+      const domain = match ? match[1] : "";
+      if (!domain) return "";
+      return PROVIDER_LABELS[domain] || "Корпоративный SMTP";
+    }
+
+    function updateProviderBadge() {
+      const badge = $("providerBadge");
+      const label = detectProviderLabel($("setSmtpUser").value);
+      if (label) {
+        badge.textContent = "Определен сервер: " + label;
+        badge.style.display = "inline-block";
+      } else {
+        badge.textContent = "";
+        badge.style.display = "none";
+      }
+    }
+
+    // Копирует второе письмо (ответ клиенту) из блока аудита.
+    function copyPlan(btn) {
+      const details = btn.closest(".audit-details");
+      const el = details ? details.querySelector(".solution-text") : null;
+      copyText(el ? el.textContent.trim() : "", "Второе письмо скопировано");
+    }
+
+    // Копирует скрипт из поля карточки.
+    function copyScript(btn) {
+      const card = btn.closest(".lead");
+      const field = card ? card.querySelector(".draft-input") : null;
+      copyText(field ? field.value.trim() : "", "Скрипт скопирован");
+    }
+
+    // Универсальное копирование текста в буфер обмена.
+    function copyText(text, okMessage) {
+      if (!text) {
+        toast("Нечего копировать", "err");
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => toast(okMessage, "ok"))
+          .catch(() => toast("Не удалось скопировать", "err"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        toast(okMessage, "ok");
+      }
+    }
+
+    // --- Загрузка и отрисовка ---
+    async function loadLeads() {
+      try {
+        const resp = await fetch("/api/leads");
+        const leads = await resp.json();
+        renderStats(leads);
+        renderTabs(leads);
+        renderLeads(leads);
+      } catch (e) {
+        toast("Не удалось загрузить лидов: " + e.message, "err");
+      }
+    }
+
+    // 4-шаговая воронка.
+    function renderStats(leads) {
+      // "Проверено сайтов" — все уникальные просканированные сайты (любой
+      // статус, кроме NEW), включая вкладку "Для звонка / формы на сайте".
+      const scanned = leads.filter((l) => l.status && l.status !== "NEW");
+      const checked = new Set(scanned.map((l) => l.domain)).size;
+      const manual = leads.filter((l) => l.status === "MANUAL_CONTACT").length;
+      const auto = leads.filter((l) => ["DRAFT_READY", "SENT", "APPROVED"].includes(l.status)).length;
+      const growth = auto + manual;
+      $("statChecked").textContent = checked;
+      $("statGrowth").textContent = growth;
+      $("statAuto").textContent = auto;
+      $("statManual").textContent = manual;
+    }
+
+    // Счётчики на вкладках.
+    function renderTabs(leads) {
+      const auto = leads.filter((l) => l.status === "DRAFT_READY").length;
+      const manual = leads.filter((l) => l.status === "MANUAL_CONTACT").length;
+      const sent = leads.filter((l) => ["SENT", "APPROVED"].includes(l.status)).length;
+      $("tabAuto").textContent = `Готовы к отправке (Email / TG) · ${auto}`;
+      $("tabManual").textContent = `Для звонка / формы на сайте · ${manual}`;
+      $("tabSent").textContent = `Отправлено · ${sent}`;
+    }
+
+    function filterLeads(leads) {
+      if (activeTab === "manual") return leads.filter((l) => l.status === "MANUAL_CONTACT");
+      if (activeTab === "sent") return leads.filter((l) => ["SENT", "APPROVED"].includes(l.status));
+      return leads.filter((l) => l.status === "DRAFT_READY");
+    }
+
+    function setTab(name) {
+      activeTab = name;
+      document.querySelectorAll(".tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.tab === name);
+      });
+      loadLeads();
+    }
+
+    // Русские названия статусов лида.
+    const STATUS_LABELS = {
+      NEW: "Новый",
+      PROFILED: "Сайт проверен",
+      DRAFT_READY: "Готово к отправке",
+      MANUAL_CONTACT: "Для звонка / формы",
+      APPROVED: "Отправлено",
+      SENT: "Отправлено",
+      REJECTED: "Отклонено",
+      SKIPPED: "Пропущено",
+    };
+
+    function renderLeads(leads) {
+      const container = $("leads");
+      const visible = filterLeads(leads);
+      if (!visible.length) {
+        container.innerHTML = '<div class="empty">В этой вкладке пока нет лидов.</div>';
+        return;
+      }
+
+      container.innerHTML = visible.map((lead) => {
+        const issues = parseIssues(lead.seo_issues);
+        const context = parseContext(lead.site_context);
+        const displayDomain = context.display_domain || lead.domain;
+        const isB2B = (lead.mode || "seo_audit") === "sellbird_b2b";
+        const signals = Array.isArray(context.signals) ? context.signals : [];
+
+        // Точные технические ошибки по страницам (для блока подробностей).
+        const issuesListHtml = issues.length
+          ? '<ul class="issues">' + issues.map((i) => `<li>${esc(i)}</li>`).join("") + "</ul>"
+          : "<div>—</div>";
+
+        // В режиме B2B в главном блоке показываем бизнес-сигналы Sellbird,
+        // в режиме SEO-аудита — конкретные технические ошибки по страницам.
+        const mainPoints = isB2B ? signals : issues;
+        const issuesHtml = mainPoints.length
+          ? '<ul class="issues">' + mainPoints.map((i) => `<li>${esc(i)}</li>`).join("") + "</ul>"
+          : '<div class="lead-contacts">Точек роста не найдено</div>';
+
+        const contacts = [];
+        if (lead.email) contacts.push(`Email: ${esc(lead.email)}`);
+        if (lead.telegram) contacts.push(`Telegram: ${esc(lead.telegram)}`);
+        if (lead.phone) contacts.push(`Телефон: ${esc(lead.phone)}`);
+        if (lead.contact_form) contacts.push(`Форма: ${esc(lead.contact_form)}`);
+        const contactsHtml = contacts.length
+          ? contacts.map((c) => `<span>${c}</span>`).join("")
+          : "<span>Контакты не найдены</span>";
+
+        const statusHtml = lead.status
+          ? `<span class="badge status-${esc(lead.status)}">${esc(STATUS_LABELS[lead.status] || lead.status)}</span>`
+          : "";
+        let gateHtml = "";
+        if (lead.status === "DRAFT_READY" && lead.gate_status === "PASSED") {
+          gateHtml = '<span class="badge gate-PASSED">Фильтр качества: ОК</span>';
+        } else if (lead.status === "DRAFT_READY" && lead.gate_status === "REJECTED") {
+          gateHtml = `<span class="badge gate-REJECTED">Не прошло фильтр: ${esc(lead.gate_reason || "")}</span>`;
+        }
+
+        const signalsHtml = signals.length
+          ? '<ul class="issues">' + signals.map((s) => `<li>${esc(s)}</li>`).join("") + "</ul>"
+          : "<div>—</div>";
+        const solutionHtml = lead.solution_plan
+          ? `<div class="solution-text">${esc(lead.solution_plan)}</div>`
+          : "<div>—</div>";
+
+        // Заголовок поля и кнопки зависят от канала/вкладки.
+        const isManual = activeTab === "manual";
+        const draftLabel = isManual
+          ? "Скрипт для звонка / формы (можно отредактировать):"
+          : "Черновик письма (можно отредактировать):";
+
+        let actionsHtml = "";
+        if (activeTab === "sent") {
+          actionsHtml = "";
+        } else if (isManual) {
+          actionsHtml = `
+              <button class="btn-ghost"
+                onclick="copyScript(this)">Скопировать скрипт</button>
+              <button class="btn-reject"
+                onclick="rejectLead('${esc(lead.domain)}', this)">Отклонить</button>`;
+        } else {
+          actionsHtml = `
+              <button class="btn-approve"
+                onclick="approveLead('${esc(lead.domain)}', this)">Одобрить и отправить</button>
+              <button class="btn-reject"
+                onclick="rejectLead('${esc(lead.domain)}', this)">Отклонить</button>`;
+        }
+
+        return `
+          <div class="lead" data-domain="${esc(lead.domain)}">
+            <div class="lead-head">
+              <div>
+                <div class="lead-domain">${esc(displayDomain)}</div>
+                <div class="lead-contacts">${contactsHtml}</div>
+              </div>
+              <div class="badges">${statusHtml}${gateHtml}</div>
+            </div>
+            <div class="issues-title">${isB2B ? "Точки роста и сигналы:" : "Точки роста и ошибки:"}</div>
+            ${issuesHtml}
+            <div class="draft-label">${draftLabel}</div>
+            <textarea class="draft-input">${esc(lead.draft_email || "")}</textarea>
+            <div class="lead-actions">${actionsHtml}</div>
+            <details class="audit-details">
+              <summary>Второе письмо (если клиент ответил «Да, расскажите»)</summary>
+              <div class="details-body">
+                <div class="issues-title">Точные ошибки:</div>
+                ${issuesListHtml}
+                <div class="issues-title">Сигналы Sellbird:</div>
+                ${signalsHtml}
+                <div class="issues-title">Второе письмо (ответ заинтересованному клиенту):</div>
+                ${solutionHtml}
+                <button class="btn-ghost btn-copy-plan"
+                  onclick="copyPlan(this)">Скопировать второе письмо</button>
+              </div>
+            </details>
+          </div>`;
+      }).join("");
+    }
+
+    // --- Действия ---
+    async function runPipeline() {
+      const query = $("queryInput").value.trim();
+      if (!query) {
+        toast("Введите нишу и город", "err");
+        return;
+      }
+      const btn = $("runBtn");
+      btn.disabled = true;
+      btn.textContent = "Идёт поиск и аудит...";
+      try {
+        const resp = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, mode: currentMode() }),
+        });
+        const stats = await resp.json();
+        toast(`Готово: найдено ${stats.discovered}, писем ${stats.drafts}`, "ok");
+        await loadLeads();
+      } catch (e) {
+        toast("Ошибка запуска: " + e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Запустить поиск и аудит";
+      }
+    }
+
+    async function auditUrls() {
+      const raw = $("urlsInput").value.trim();
+      if (!raw) {
+        toast("Вставьте список сайтов", "err");
+        return;
+      }
+      const urls = raw.split("\n").map((s) => s.trim()).filter(Boolean);
+      const btn = $("auditBtn");
+      btn.disabled = true;
+      btn.textContent = "Проверяю...";
+      try {
+        const resp = await fetch("/api/audit-urls", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ urls, mode: currentMode() }),
+        });
+        const stats = await resp.json();
+        toast(`Проверено сайтов: ${stats.audited}, писем ${stats.drafts}`, "ok");
+        await loadLeads();
+      } catch (e) {
+        toast("Ошибка проверки: " + e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Проверить список";
+      }
+    }
+
+    async function approveLead(domain, btn) {
+      const card = btn.closest(".lead");
+      const text = card.querySelector(".draft-input").value;
+      btn.disabled = true;
+      const original = btn.textContent;
+      btn.textContent = "Отправляю...";
+      try {
+        const resp = await fetch("/api/approve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ domain, draft_email: text }),
+        });
+        const data = await resp.json();
+        if (data.ok) {
+          toast(`Отправлено: ${domain}. ${data.message}`, "ok");
+        } else {
+          toast(`Не отправлено: ${data.message}`, "err");
+        }
+        await loadLeads();
+      } catch (e) {
+        toast("Ошибка отправки: " + e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+    }
+
+    async function rejectLead(domain, btn) {
+      try {
+        await fetch("/api/reject", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ domain }),
+        });
+        toast(`Отклонено: ${domain}`, "ok");
+        await loadLeads();
+      } catch (e) {
+        toast("Ошибка отклонения: " + e.message, "err");
+      }
+    }
+
+    async function clearDb() {
+      if (!confirm("Удалить все записи из базы? Действие необратимо.")) {
+        return;
+      }
+      try {
+        const resp = await fetch("/api/clear-db", { method: "POST" });
+        const data = await resp.json();
+        toast(`База очищена. Удалено записей: ${data.deleted}`, "ok");
+        await loadLeads();
+      } catch (e) {
+        toast("Ошибка очистки: " + e.message, "err");
+      }
+    }
+
+    // --- Настройки отправки ---
+    async function openSettings() {
+      try {
+        const resp = await fetch("/api/settings");
+        const s = await resp.json();
+        $("setSmtpUser").value = s.smtp_user || "";
+        $("setSmtpPassword").value = s.smtp_password || "";
+        $("setTgToken").value = s.tg_bot_token || "";
+        $("setDryRun").checked = ["1", "true", "yes", "on"].includes(
+          String(s.dry_run).toLowerCase()
+        );
+        updateProviderBadge();
+        $("settingsModal").classList.add("show");
+      } catch (e) {
+        toast("Не удалось загрузить настройки: " + e.message, "err");
+      }
+    }
+
+    function closeSettings() {
+      $("settingsModal").classList.remove("show");
+    }
+
+    async function saveSettings() {
+      const payload = {
+        smtp_user: $("setSmtpUser").value.trim(),
+        smtp_password: $("setSmtpPassword").value,
+        tg_bot_token: $("setTgToken").value.trim(),
+        dry_run: $("setDryRun").checked ? "1" : "0",
+      };
+      try {
+        await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        toast("Настройки сохранены", "ok");
+        closeSettings();
+      } catch (e) {
+        toast("Ошибка сохранения: " + e.message, "err");
+      }
+    }
+
+    // --- Инициализация ---
+    $("runBtn").addEventListener("click", runPipeline);
+    $("auditBtn").addEventListener("click", auditUrls);
+    $("clearBtn").addEventListener("click", clearDb);
+    $("settingsBtn").addEventListener("click", openSettings);
+    $("setSmtpUser").addEventListener("input", updateProviderBadge);
+    $("settingsSave").addEventListener("click", saveSettings);
+    $("settingsCancel").addEventListener("click", closeSettings);
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => setTab(tab.dataset.tab));
+    });
+    loadLeads();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# --- Секреты и конфиденциальные данные ---
+config.yaml
+.env
+
+# --- Данные (локальная БД SQLite) ---
+data/
+*.db
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

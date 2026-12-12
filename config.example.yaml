@@ -1,0 +1,15 @@
+# Пример конфигурации AI-агента SEO-лидогенерации (РФ).
+# Скопируйте этот файл в config.yaml и заполните своими ключами.
+# ВАЖНО: настоящий config.yaml не попадает в репозиторий (см. .gitignore).
+
+# Провайдер LLM: "ollama" (локально) или "yandex" (YandexGPT)
+llm_provider: "ollama"
+
+# --- Ollama (локальный запуск) ---
+ollama_url: "http://127.0.0.1:11434"
+ollama_model: "qwen2.5:7b"
+
+# --- YandexGPT (облако) ---
+yandex_api_key: "YOUR_YANDEX_API_KEY"
+yandex_folder_id: "YOUR_FOLDER_ID"
+yandex_model: "yandexgpt-lite"
