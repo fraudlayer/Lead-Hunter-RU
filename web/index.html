@@ -605,8 +605,8 @@
           ? '<ul class="issues">' + issues.map((i) => `<li>${esc(i)}</li>`).join("") + "</ul>"
           : "<div>—</div>";
 
-        // В режиме B2B в главном блоке показываем бизнес-сигналы Sellbird,
-        // в режиме SEO-аудита — конкретные технические ошибки по страницам.
+        // В режиме B2B в главном блоке показываем сигналы роста бизнеса,
+        // в режиме SEO-аудита - конкретные технические ошибки по страницам.
         const mainPoints = isB2B ? signals : issues;
         const issuesHtml = mainPoints.length
           ? '<ul class="issues">' + mainPoints.map((i) => `<li>${esc(i)}</li>`).join("") + "</ul>"
@@ -680,7 +680,7 @@
               <div class="details-body">
                 <div class="issues-title">Точные ошибки:</div>
                 ${issuesListHtml}
-                <div class="issues-title">Сигналы Sellbird:</div>
+                <div class="issues-title">Сигналы роста бизнеса:</div>
                 ${signalsHtml}
                 <div class="issues-title">Второе письмо (ответ заинтересованному клиенту):</div>
                 ${solutionHtml}
